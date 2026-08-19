@@ -1,4 +1,423 @@
-<!-- ... existing code ... -->
+
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard Analisis Ar-Rahnu</title>
+    <!-- Tailwind CSS untuk penggayaan pantas dan responsif -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Awesome untuk ikon -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts (Poppins untuk rupa moden, Playfair Display untuk sentuhan elegan/diraja) -->
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'royal-blue': '#002366', // Biru Diraja gelap
+                        'royal-blue-light': '#003399',
+                        'royal-yellow': '#FFD700', // Kuning Emas/Diraja
+                        'royal-gold': '#D4AF37',   // Emas Songket
+                        'songket-bg': '#f4f6f9'
+                    },
+                    fontFamily: {
+                        'sans': ['Poppins', 'sans-serif'],
+                        'serif': ['Playfair Display', 'serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* CSS Khas untuk Corak Songket (Simulasi) dan Efek Visual */
+        body {
+            background-color: #f0f4f8;
+            /* Corak halus latar belakang untuk memberi tekstur seakan kain */
+            background-image: radial-gradient(#d1d5db 1px, transparent 1px);
+            background-size: 20px 20px;
+        }
+
+        .songket-header {
+            background: linear-gradient(135deg, #002366 0%, #001133 100%);
+            position: relative;
+            overflow: hidden;
+            border-bottom: 4px solid #FFD700;
+        }
+
+        /* Simulasi corak geometri songket pada header */
+        .songket-header::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background-image: 
+                linear-gradient(45deg, rgba(212, 175, 55, 0.1) 25%, transparent 25%, transparent 75%, rgba(212, 175, 55, 0.1) 75%, rgba(212, 175, 55, 0.1)),
+                linear-gradient(45deg, rgba(212, 175, 55, 0.1) 25%, transparent 25%, transparent 75%, rgba(212, 175, 55, 0.1) 75%, rgba(212, 175, 55, 0.1));
+            background-size: 40px 40px;
+            background-position: 0 0, 20px 20px;
+            opacity: 0.5;
+            pointer-events: none;
+        }
+
+        .card-elegant {
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 10px 25px -5px rgba(0, 35, 102, 0.1), 0 8px 10px -6px rgba(0, 35, 102, 0.1);
+            border-top: 3px solid #002366;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        
+        .card-elegant:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 20px 25px -5px rgba(0, 35, 102, 0.15), 0 10px 10px -5px rgba(0, 35, 102, 0.1);
+        }
+
+        .gold-text {
+            color: #D4AF37;
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.1);
+        }
+
+        .btn-royal {
+            background: linear-gradient(to right, #D4AF37, #FFD700);
+            color: #002366;
+            font-weight: 600;
+            border: none;
+            transition: all 0.3s;
+        }
+        .btn-royal:hover {
+            background: linear-gradient(to right, #FFD700, #FCE205);
+            transform: scale(1.02);
+            box-shadow: 0 4px 6px rgba(212, 175, 55, 0.4);
+        }
+
+        .btn-blue {
+            background-color: #002366;
+            color: #FFD700;
+            transition: all 0.3s;
+        }
+        .btn-blue:hover {
+            background-color: #003399;
+            box-shadow: 0 4px 6px rgba(0, 35, 102, 0.3);
+        }
+
+        /* Input styling */
+        .input-royal {
+            border: 1px solid #cbd5e1;
+            transition: border-color 0.3s, box-shadow 0.3s;
+        }
+        .input-royal:focus {
+            outline: none;
+            border-color: #002366;
+            box-shadow: 0 0 0 3px rgba(0, 35, 102, 0.2);
+        }
+
+        /* Jadual styling */
+        .table-header {
+            background-color: #002366;
+            color: white;
+        }
+        .table-row:nth-child(even) {
+            background-color: #f8fafc;
+        }
+        .table-row:hover {
+            background-color: rgba(212, 175, 55, 0.1);
+        }
+    </style>
+</head>
+<body class="text-gray-800 antialiased font-sans min-h-screen flex flex-col">
+
+    <header class="songket-header text-white p-6 shadow-md z-10">
+        <div class="max-w-7xl mx-auto flex flex-col md:flex-row justify-between items-center relative z-10">
+            <div class="flex items-center mb-4 md:mb-0">
+                <div class="bg-royal-yellow text-royal-blue p-3 rounded-full mr-4 shadow-lg">
+                    <i class="fa-solid fa-scale-balanced text-2xl"></i>
+                </div>
+                <div>
+                    <h1 class="font-serif text-3xl font-bold tracking-wide">Portal Ar-Rahnu Pintar</h1>
+                    <p class="text-royal-yellow text-sm font-medium">Analisis Perbandingan Harga & Margin Gadaian</p>
+                </div>
+            </div>
+            
+            <div class="flex items-center space-x-2 md:space-x-3">
+                <button onclick="downloadCSV()" class="bg-white/10 backdrop-blur-md border border-royal-yellow hover:bg-white/20 text-white px-4 py-2.5 rounded-lg shadow-sm flex items-center space-x-2 font-medium transition-all">
+                    <i class="fa-solid fa-download text-royal-yellow"></i>
+                    <span class="hidden md:inline">Muat Turun</span>
+                </button>
+                <button onclick="openEditModal()" class="bg-white/10 backdrop-blur-md border border-royal-yellow hover:bg-white/20 text-white px-4 py-2.5 rounded-lg shadow-sm flex items-center space-x-2 font-medium transition-all">
+                    <i class="fa-solid fa-pen-to-square text-royal-yellow"></i>
+                    <span class="hidden md:inline">Edit Harga Harian</span>
+                </button>
+                <button onclick="syncData()" class="btn-royal px-4 py-2.5 rounded-lg shadow-md flex items-center space-x-2">
+                    <i class="fa-solid fa-rotate text-sm"></i>
+                    <span class="hidden md:inline">Segerak (Sheets)</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <main class="flex-grow p-4 md:p-8 max-w-7xl mx-auto w-full space-y-8">
+        
+        <!-- Seksyen Baru: Pautan Pantas & Live Price Public Gold -->
+        <section class="grid grid-cols-1 md:grid-cols-3 gap-6">
+            <!-- Kad Public Gold (Live Fetch) -->
+            <div class="card-elegant p-5 flex flex-col justify-center items-center relative overflow-hidden" style="background: linear-gradient(135deg, #1e293b, #0f172a); border-top: 3px solid #D4AF37;">
+                <i class="fa-solid fa-coins absolute -right-4 -bottom-4 text-6xl opacity-10 text-yellow-500"></i>
+                <h3 class="text-gray-300 font-medium text-sm mb-1 z-10">Public Gold - GAP (24K)</h3>
+                <p class="text-3xl font-bold text-royal-yellow drop-shadow-md z-10 mt-2" id="pg-gap-price"><i class="fa-solid fa-circle-notch fa-spin text-xl"></i></p>
+                <div class="text-xs text-gray-400 mt-2 font-medium z-10 flex flex-col items-center">
+                    <span id="pg-status">Mengambil data live...</span>
+                    <!-- Sandaran pautan pantas -->
+                    <a href="https://publicgold.com.my/" target="_blank" class="text-blue-400 hover:text-blue-300 underline mt-1"><i class="fa-solid fa-arrow-up-right-from-square mr-1"></i>Portal Rasmi</a>
+                </div>
+            </div>
+            
+            <!-- Pautan Pantas -->
+            <div class="md:col-span-2 card-elegant p-5 flex flex-col justify-center border-l-4 border-l-royal-blue border-t-0">
+                <h3 class="font-serif text-lg font-bold text-royal-blue mb-3"><i class="fa-solid fa-link text-royal-yellow mr-2"></i> Pautan Pantas Akses</h3>
+                <div class="flex flex-wrap gap-3">
+                    <a href="https://www.irakyat.com.my" target="_blank" class="flex-1 min-w-[140px] bg-blue-50 hover:bg-blue-100 text-blue-700 px-4 py-3 rounded-lg flex items-center justify-center font-medium transition shadow-sm border border-blue-200 hover:-translate-y-1">
+                        <i class="fa-solid fa-building-columns mr-2 text-blue-500"></i> iRakyat Online
+                    </a>
+                    <a href="https://orodesign.biz" target="_blank" class="flex-1 min-w-[140px] bg-orange-50 hover:bg-orange-100 text-orange-700 px-4 py-3 rounded-lg flex items-center justify-center font-medium transition shadow-sm border border-orange-200 hover:-translate-y-1">
+                        <i class="fa-solid fa-gem mr-2 text-orange-500"></i> Harga OroDesign
+                    </a>
+                </div>
+            </div>
+        </section>
+
+        <!-- Seksyen 1: Paparan Harga Arrahnu Semasa -->
+        <section>
+            <div class="flex justify-between items-end mb-4">
+                <h2 class="font-serif text-2xl font-bold text-royal-blue border-b-2 border-royal-yellow pb-1 inline-block">Harga Emas Ar-Rahnu Semasa (RM/g)</h2>
+                <span class="text-sm text-gray-500 italic" id="lastUpdated">Kemas kini terakhir: Hari ini</span>
+            </div>
+            
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-4 md:gap-6">
+                <!-- Kad Bank Rakyat 999 (Tema Biru) -->
+                <div class="card-elegant p-5 text-center flex flex-col justify-center items-center relative overflow-hidden" style="background: linear-gradient(135deg, #0047AB, #002366); border-top: none;">
+                    <i class="fa-solid fa-building-columns absolute -right-3 -bottom-3 text-5xl opacity-20 text-white"></i>
+                    <div class="w-12 h-12 bg-white/20 text-white rounded-full flex items-center justify-center mb-3 backdrop-blur-sm shadow-inner z-10 border border-white/30">
+                        <span class="font-bold text-xs">BR</span>
+                    </div>
+                    <h3 class="text-blue-100 font-medium text-sm mb-1 z-10">Bank Rakyat (999)</h3>
+                    <p class="text-3xl font-bold text-white drop-shadow-md z-10" id="price-br-999">RM 380</p>
+                    <p class="text-xs text-blue-100 mt-2 font-medium z-10 bg-black/20 px-2 py-1 rounded-full"><i class="fa-solid fa-arrow-trend-up text-green-300 mr-1"></i> Margin: 80%</p>
+                </div>
+
+                <!-- Kad Bank Rakyat 916 (Tema Biru Cerah) -->
+                <div class="card-elegant p-5 text-center flex flex-col justify-center items-center relative overflow-hidden" style="background: linear-gradient(135deg, #1E90FF, #0047AB); border-top: none;">
+                    <i class="fa-solid fa-building-columns absolute -right-3 -bottom-3 text-5xl opacity-20 text-white"></i>
+                    <div class="w-12 h-12 bg-white/20 text-white rounded-full flex items-center justify-center mb-3 backdrop-blur-sm shadow-inner z-10 border border-white/30">
+                        <span class="font-bold text-xs">BR</span>
+                    </div>
+                    <h3 class="text-blue-100 font-medium text-sm mb-1 z-10">Bank Rakyat (916)</h3>
+                    <p class="text-3xl font-bold text-white drop-shadow-md z-10" id="price-br-916">RM 350</p>
+                    <p class="text-xs text-blue-100 mt-2 font-medium z-10 bg-black/20 px-2 py-1 rounded-full"><i class="fa-solid fa-arrow-trend-up text-green-300 mr-1"></i> Margin: 80%</p>
+                </div>
+                
+                <!-- Kad Muamalat (Tema Oren) -->
+                <div class="card-elegant p-5 text-center flex flex-col justify-center items-center relative overflow-hidden" style="background: linear-gradient(135deg, #FF8C00, #D2691E); border-top: none;">
+                    <i class="fa-solid fa-mosque absolute -right-3 -bottom-3 text-5xl opacity-20 text-white"></i>
+                    <div class="w-12 h-12 bg-white/20 text-white rounded-full flex items-center justify-center mb-3 backdrop-blur-sm shadow-inner z-10 border border-white/30">
+                        <span class="font-bold text-xs">BM</span>
+                    </div>
+                    <h3 class="text-orange-100 font-medium text-sm mb-1 z-10">Muamalat (999)</h3>
+                    <p class="text-3xl font-bold text-white drop-shadow-md z-10" id="price-bm">RM 345</p>
+                    <p class="text-xs text-orange-100 mt-2 font-medium z-10 bg-black/20 px-2 py-1 rounded-full"><i class="fa-solid fa-arrow-trend-up text-green-300 mr-1"></i> Margin: 80%</p>
+                </div>
+                
+                <!-- Kad Agrobank (Tema Merah) -->
+                <div class="card-elegant p-5 text-center flex flex-col justify-center items-center relative overflow-hidden" style="background: linear-gradient(135deg, #DC143C, #8B0000); border-top: none;">
+                    <i class="fa-brands fa-pagelines absolute -right-3 -bottom-3 text-5xl opacity-20 text-white"></i>
+                    <div class="w-12 h-12 bg-white/20 text-white rounded-full flex items-center justify-center mb-3 backdrop-blur-sm shadow-inner z-10 border border-white/30">
+                        <span class="font-bold text-xs">AG</span>
+                    </div>
+                    <h3 class="text-red-100 font-medium text-sm mb-1 z-10">Agrobank (999)</h3>
+                    <p class="text-3xl font-bold text-white drop-shadow-md z-10" id="price-ab">RM 348</p>
+                    <p class="text-xs text-red-100 mt-2 font-medium z-10 bg-black/20 px-2 py-1 rounded-full"><i class="fa-solid fa-arrow-trend-up text-green-300 mr-1"></i> Margin: 80%</p>
+                </div>
+            </div>
+        </section>
+
+        <section class="grid grid-cols-1 md:grid-cols-3 gap-6">
+            
+            <!-- Bahagian Input Data Emas -->
+            <div class="card-elegant p-6 md:col-span-1 border-l-4 border-l-royal-blue">
+                <h3 class="font-serif text-xl font-bold text-royal-blue mb-4"><i class="fa-solid fa-calculator mr-2 text-royal-yellow"></i>Kalkulator Gadaian</h3>
+                
+                <div class="space-y-4">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Berat Emas (Gram)</label>
+                        <div class="relative">
+                            <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                                <i class="fa-solid fa-weight-scale text-gray-400"></i>
+                            </div>
+                            <input type="number" id="gold-weight" placeholder="Cth: 50" value="10" class="input-royal w-full pl-10 pr-3 py-2 rounded-lg" oninput="calculatePawn()">
+                        </div>
+                    </div>
+                    
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Mutu Emas</label>
+                        <div class="relative">
+                            <select id="gold-purity" class="input-royal w-full pl-3 pr-10 py-2 rounded-lg appearance-none" onchange="calculatePawn()">
+                                <option value="999">999 (24K)</option>
+                                <option value="916" selected>916 (22K)</option>
+                                <option value="875">875 (21K)</option>
+                                <option value="750">750 (18K)</option>
+                            </select>
+                            <div class="absolute inset-y-0 right-0 flex items-center px-2 pointer-events-none">
+                                <i class="fa-solid fa-chevron-down text-gray-400"></i>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="pt-4 border-t border-gray-200">
+                        <button onclick="calculatePawn()" class="btn-blue w-full py-3 rounded-lg font-semibold shadow-md flex justify-center items-center">
+                            <i class="fa-solid fa-bolt mr-2"></i> Kira Jumlah Gadaian
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Bahagian Hasil Anggaran Gadaian Setiap Bank -->
+            <div class="card-elegant p-6 md:col-span-1">
+                <h3 class="font-serif text-xl font-bold text-royal-blue mb-4">Anggaran Nilai Gadaian</h3>
+                
+                <div class="space-y-3" id="pawn-results">
+                    <!-- Hasil akan dijana oleh JS -->
+                    <div class="flex justify-between items-center p-3 bg-gray-50 rounded-lg border border-gray-100">
+                        <span class="font-medium text-gray-700">Bank Rakyat</span>
+                        <span class="font-bold text-royal-blue">RM 0.00</span>
+                    </div>
+                    <div class="flex justify-between items-center p-3 bg-gray-50 rounded-lg border border-gray-100">
+                        <span class="font-medium text-gray-700">Muamalat</span>
+                        <span class="font-bold text-royal-blue">RM 0.00</span>
+                    </div>
+                    <div class="flex justify-between items-center p-3 bg-gray-50 rounded-lg border border-gray-100">
+                        <span class="font-medium text-gray-700">Agrobank</span>
+                        <span class="font-bold text-royal-blue">RM 0.00</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Bahagian Pilihan Terbaik -->
+            <div class="card-elegant p-6 md:col-span-1 flex flex-col justify-center items-center bg-gradient-to-br from-royal-blue to-royal-blue-light text-white relative overflow-hidden border-none shadow-xl">
+                <!-- Elemen hiasan background -->
+                <i class="fa-solid fa-crown absolute top-2 right-2 text-6xl opacity-10 text-royal-yellow"></i>
+                
+                <h3 class="font-serif text-xl font-bold text-royal-yellow mb-2 z-10 text-center uppercase tracking-wider">Pilihan Terbaik (Tertinggi)</h3>
+                
+                <div class="bg-white/10 backdrop-blur-sm p-6 rounded-xl w-full text-center border border-white/20 mt-4 z-10 shadow-inner">
+                    <p class="text-sm text-gray-200 mb-1">Jumlah Pembiayaan:</p>
+                    <p class="text-4xl font-bold text-royal-yellow mb-2 drop-shadow-md" id="best-value">RM 0.00</p>
+                    <div class="inline-flex items-center justify-center bg-white text-royal-blue px-4 py-1.5 rounded-full font-bold text-sm mt-2 shadow">
+                        <i class="fa-solid fa-building-columns mr-2"></i>
+                        <span id="best-bank">Sila masukkan data</span>
+                    </div>
+                </div>
+            </div>
+
+        </section>
+
+        <section class="card-elegant overflow-hidden">
+            <div class="p-5 border-b border-gray-200 flex justify-between items-center bg-white">
+                <h2 class="font-serif text-2xl font-bold text-royal-blue"><i class="fa-solid fa-book-open mr-2 text-royal-yellow"></i>Rekod Gadaian Sedia Ada</h2>
+                <button onclick="openAddModal()" class="text-sm text-royal-blue hover:text-royal-yellow font-medium transition-colors bg-blue-50 px-3 py-2 rounded-lg border border-blue-100 hover:bg-blue-100 shadow-sm cursor-pointer">
+                    <i class="fa-solid fa-plus mr-1"></i> Tambah Rekod
+                </button>
+            </div>
+            
+            <div class="overflow-x-auto">
+                <table class="min-w-full w-full text-left border-collapse">
+                    <thead>
+                        <tr class="table-header text-sm tracking-wide">
+                            <th class="p-4 font-semibold">Rekod / Tarikh</th>
+                            <th class="p-4 font-semibold">Bank Institusi</th>
+                            <th class="p-4 font-semibold">Berat (g)</th>
+                            <th class="p-4 font-semibold">Harga Asal/g</th>
+                            <th class="p-4 font-semibold">Harga Semasa (Lajur I)</th>
+                            <th class="p-4 font-semibold">Lebihan / Shortfall</th>
+                            <th class="p-4 font-semibold">Upah Simpan Terkini</th>
+                            <th class="p-4 font-semibold text-center">Tindakan</th>
+                        </tr>
+                    </thead>
+                    <tbody class="text-sm text-gray-700" id="portfolio-table">
+                        <tr><td colspan="8" class="p-6 text-center text-gray-500 italic"><i class="fa-solid fa-spinner fa-spin mr-2"></i>Sedang memuat turun data...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Modal Edit Harga Harian -->
+    <div id="editModal" class="fixed inset-0 bg-black/60 z-50 hidden flex items-center justify-center backdrop-blur-sm opacity-0 transition-opacity duration-300">
+        <div class="bg-white rounded-xl shadow-2xl p-6 w-full max-w-md transform scale-95 transition-transform duration-300" id="editModalContent">
+            <div class="flex justify-between items-center mb-5 border-b pb-3">
+                <h3 class="font-serif text-xl font-bold text-royal-blue"><i class="fa-solid fa-pen-to-square mr-2 text-royal-yellow"></i>Kemaskini Harga Hari Ini</h3>
+                <button onclick="closeEditModal()" class="text-gray-400 hover:text-red-500 transition-colors">
+                    <i class="fa-solid fa-xmark text-xl"></i>
+                </button>
+            </div>
+            
+            <div class="space-y-4">
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Bank Rakyat (999) - RM/g</label>
+                    <input type="number" id="edit-br-999" class="input-royal w-full px-3 py-2 rounded-lg bg-blue-50 border-blue-200">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Bank Rakyat (916) - RM/g</label>
+                    <input type="number" id="edit-br-916" class="input-royal w-full px-3 py-2 rounded-lg bg-blue-50 border-blue-200">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Muamalat (999) - RM/g</label>
+                    <input type="number" id="edit-bm" class="input-royal w-full px-3 py-2 rounded-lg bg-orange-50 border-orange-200">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Agrobank (999) - RM/g</label>
+                    <input type="number" id="edit-ab" class="input-royal w-full px-3 py-2 rounded-lg bg-red-50 border-red-200">
+                </div>
+            </div>
+
+            <div class="mt-6 flex space-x-3 justify-end">
+                <button onclick="closeEditModal()" class="px-4 py-2 rounded-lg font-medium text-gray-600 bg-gray-100 hover:bg-gray-200 transition">Batal</button>
+                <button onclick="saveEditedPrices()" id="btn-save-price" class="btn-royal px-5 py-2 rounded-lg font-bold shadow">Simpan Data</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Tambah Rekod Gadaian -->
+    <div id="addModal" class="fixed inset-0 bg-black/60 z-50 hidden flex items-center justify-center backdrop-blur-sm opacity-0 transition-opacity duration-300">
+        <div class="bg-white rounded-xl shadow-2xl p-6 w-full max-w-md transform scale-95 transition-transform duration-300" id="addModalContent">
+            <div class="flex justify-between items-center mb-5 border-b pb-3">
+                <h3 id="addModalTitle" class="font-serif text-xl font-bold text-royal-blue"><i class="fa-solid fa-plus-circle mr-2 text-royal-yellow"></i>Tambah Rekod Baru</h3>
+                <button onclick="closeAddModal()" class="text-gray-400 hover:text-red-500 transition-colors">
+                    <i class="fa-solid fa-xmark text-xl"></i>
+                </button>
+            </div>
+            
+            <div class="space-y-4">
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Tarikh Gadaian</label>
+                    <input type="date" id="add-date" class="input-royal w-full px-3 py-2 rounded-lg">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Bank Institusi</label>
+                    <select id="add-bank" class="input-royal w-full px-3 py-2 rounded-lg appearance-none" onchange="autoCalculateNewRecord()">
+                        <option value="Bank Rakyat">Bank Rakyat</option>
+                        <option value="Muamalat">Muamalat</option>
+                        <option value="Agrobank">Agrobank</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Mutu Emas</label>
+                    <select id="add-purity" class="input-royal w-full px-3 py-2 rounded-lg appearance-none" onchange="autoCalculateNewRecord()">
+                        <option value="999">999 (24K)</option>
+                        <option value="916" selected>916 (22K)</option>
+                    </select>
+                </div>
                 <div>
                     <label class="block text-sm font-medium text-gray-700 mb-1">Berat Emas (Gram)</label>
                     <input type="number" step="0.01" id="add-weight" placeholder="Cth: 15.5" class="input-royal w-full px-3 py-2 rounded-lg" oninput="autoCalculateNewRecord()">
@@ -18,11 +437,321 @@
             </div>
 
             <div class="mt-6 flex space-x-3 justify-end">
-<!-- ... existing code ... -->
-```
+                <button onclick="closeAddModal()" class="px-4 py-2 rounded-lg font-medium text-gray-600 bg-gray-100 hover:bg-gray-200 transition">Batal</button>
+                <button onclick="saveNewRecord()" id="btn-save-record" class="btn-royal px-5 py-2 rounded-lg font-bold shadow">Simpan</button>
+            </div>
+        </div>
+    </div>
 
-```html:Dashboard Ar-Rahnu:index.html
-<!-- ... existing code ... -->
+    <footer class="bg-royal-blue text-white py-6 mt-auto border-t-4 border-royal-yellow">
+        <div class="max-w-7xl mx-auto px-4 text-center">
+            <p class="text-sm text-gray-300">&copy; 2026 Portal Ar-Rahnu Pintar. Direka dengan <i class="fa-solid fa-heart text-red-500"></i> oleh Pakar IT & Ekonomi Anda.</p>
+            <p class="text-xs text-gray-400 mt-2">Nota: Harga ini adalah simulasi dan tertakluk kepada perubahan pasaran sebenar.</p>
+        </div>
+    </footer>
+
+    <script>
+        // Data Simulasi Harga Ar-rahnu (Per Gram) dan Margin Pinjaman
+        // Semua Margin disetkan kepada 80% (0.80)
+        const bankData = [
+            { id: 'br', name: 'Bank Rakyat', price999: 380, price916: 350, margin: 0.80 },
+            { id: 'bm', name: 'Bank Muamalat', price999: 345, margin: 0.80 },
+            { id: 'ab', name: 'Agrobank', price999: 348, margin: 0.80 }
+        ];
+
+        // Pembolehubah Global untuk simpan data jadual Google Sheets
+        let globalPortfolioRows = [];
+        let currentEditingIndex = -1; // -1 bermaksud rekod baru, indeks lain bermaksud edit
+        
+        // Link CSV Google Sheets Anda
+        const csvUrl = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vQCHqAkSC7cbHjbopQo0FkRESPTV8yuhPzoAMLOrNOqH6MhTZuhxBWxoyxsWnjvke5w6irDiAyUXqDa/pub?gid=121039497&single=true&output=csv';
+        
+        // URL WEB APP GOOGLE SCRIPT ANDA (KINI TELAH DIISI DENGAN URL BARU)
+        const webAppUrl = 'https://script.google.com/macros/s/AKfycby-mhJwgKESbj_rENvG9t6Sjs_3W_jG4SXpqRF1HiJn4dasccCUn_cRffumsK5DZgiSew/exec';
+
+        // Format nombor ke Ringgit Malaysia
+        const formatRM = (number) => {
+            return new Intl.NumberFormat('ms-MY', { style: 'currency', currency: 'MYR' }).format(number);
+        };
+
+        // Fungsi mengira nilai gadaian apabila input berubah
+        function calculatePawn() {
+            const weightStr = document.getElementById('gold-weight').value;
+            const weight = parseFloat(weightStr);
+            const purity = document.getElementById('gold-purity').value; // Mutu: 999, 916, dsb
+
+            // Jika input tak sah
+            if (isNaN(weight) || weight <= 0) {
+                resetResults();
+                return;
+            }
+
+            const resultsContainer = document.getElementById('pawn-results');
+            resultsContainer.innerHTML = ''; // Kosongkan hasil lama
+
+            let bestBank = null;
+            let highestValue = 0;
+
+            // Kira untuk setiap bank
+            bankData.forEach(bank => {
+                let adjustedPrice = bank.price999; // Default menggunakan harga 999
+                
+                if (bank.id === 'br') {
+                    // Bank Rakyat ada harga khusus 916
+                    if (purity === '916' && bank.price916) {
+                        adjustedPrice = bank.price916;
+                    } else if (purity !== '999') {
+                        // Formula nisbah untuk mutu selain 999 & 916
+                        adjustedPrice = bank.price999 * (parseInt(purity) / 999);
+                    }
+                } else {
+                    // Muamalat dan Agrobank menggunakan harga 999 sebagai base. 
+                    // Jika pilih 916, darab ratio (916/999)
+                    if (purity !== "999") {
+                        adjustedPrice = bank.price999 * (parseInt(purity) / 999);
+                    }
+                }
+
+                // Kiraan pembiayaan: Berat x Harga x Margin 80%
+                const pawnValue = weight * adjustedPrice * bank.margin;
+
+                // Cari yang tertinggi
+                if (pawnValue > highestValue) {
+                    highestValue = pawnValue;
+                    bestBank = bank.name;
+                }
+
+                // Bina UI untuk hasil
+                const resultRow = document.createElement('div');
+                resultRow.className = 'flex justify-between items-center p-3 bg-gray-50 rounded-lg border border-gray-200 transition hover:bg-blue-50';
+                resultRow.innerHTML = `
+                    <span class="font-medium text-gray-700">${bank.name} <span class="text-xs text-gray-400 block">Margin ${(bank.margin*100)}%</span></span>
+                    <span class="font-bold text-royal-blue text-lg">${formatRM(pawnValue)}</span>
+                `;
+                resultsContainer.appendChild(resultRow);
+            });
+
+            // Kemaskini Kotak Pilihan Terbaik
+            document.getElementById('best-value').innerText = formatRM(highestValue);
+            document.getElementById('best-bank').innerText = bestBank;
+        }
+
+        // Fungsi reset jika input kosong
+        function resetResults() {
+            document.getElementById('pawn-results').innerHTML = '<p class="text-sm text-red-500 italic">Sila masukkan berat emas yang sah.</p>';
+            document.getElementById('best-value').innerText = 'RM 0.00';
+            document.getElementById('best-bank').innerText = 'Tiada Data';
+        }
+
+        // Fungsi memproses data teks CSV menjadi Array yang boleh diguna
+        function parseCSV(str) {
+            const arr = [];
+            let quote = false;
+            let row = 0, col = 0;
+            for (let c = 0; c < str.length; c++) {
+                let cc = str[c], nc = str[c+1];
+                arr[row] = arr[row] || [];
+                arr[row][col] = arr[row][col] || '';
+
+                if (cc === '"' && quote && nc === '"') { arr[row][col] += cc; ++c; continue; }
+                if (cc === '"') { quote = !quote; continue; }
+                if (cc === ',' && !quote) { ++col; continue; }
+                if (cc === '\r' && nc === '\n' && !quote) { ++row; col = 0; ++c; continue; }
+                if (cc === '\n' && !quote) { ++row; col = 0; continue; }
+                if (cc === '\r' && !quote) { ++row; col = 0; continue; }
+
+                arr[row][col] += cc;
+            }
+            return arr;
+        }
+
+        // Pembersih nombor dari simbol RM, Koma dll
+        function extractNumber(str) {
+            if (!str) return 0;
+            return parseFloat(str.toString().replace(/,/g, '').replace(/[^\d.-]/g, '')) || 0;
+        }
+
+        // Dapatkan Harga Bank Semasa mengikut nama institusi untuk Formula (Jadual)
+        function getBankCurrentPrice(bankName) {
+            if (!bankName) return bankData.find(b => b.id === 'br').price916; // default fallback
+            const name = bankName.toLowerCase();
+            
+            // Logik Pintar: Jika bank tersebut ialah Rakyat, gunakan 916 sbg base andai tiada data
+            // Jika bank lain, gunakan 999.
+            if (name.includes('rakyat')) {
+                return bankData.find(b => b.id === 'br').price916; 
+            }
+            if (name.includes('muamalat')) return bankData.find(b => b.id === 'bm').price999;
+            if (name.includes('agro')) return bankData.find(b => b.id === 'ab').price999;
+            
+            return bankData.find(b => b.id === 'br').price916; // nilai lalaian terakhir
+        }
+
+        // FUNGSI UNTUK MENGEMASKINI KAD HARGA SEMASA DI UI
+        function updatePriceCardsUI() {
+            document.getElementById('price-br-999').innerText = formatRM(bankData.find(b => b.id === 'br').price999);
+            document.getElementById('price-br-916').innerText = formatRM(bankData.find(b => b.id === 'br').price916);
+            document.getElementById('price-bm').innerText = formatRM(bankData.find(b => b.id === 'bm').price999);
+            document.getElementById('price-ab').innerText = formatRM(bankData.find(b => b.id === 'ab').price999);
+        }
+
+        // FUNGSI UNTUK MEMBINA SEMULA JADUAL PORTFOLIO (TERMASUK KIRAAN SHORTFALL & UPAH)
+        function renderPortfolioTable() {
+            const tableBody = document.getElementById('portfolio-table');
+            tableBody.innerHTML = ''; // Kosongkan placeholder
+
+            let hasData = false;
+            let dataRows = [];
+            
+            // Asingkan data dari baris header dan tapisan kosong
+            for (let i = 1; i < globalPortfolioRows.length; i++) {
+                if (globalPortfolioRows[i] && globalPortfolioRows[i].length >= 9) {
+                    const tarikh = globalPortfolioRows[i][3];
+                    // Skip jika ia kosong atau merupakan tajuk table
+                    if (tarikh && tarikh.trim() !== '' && !tarikh.toLowerCase().includes('tarikh') && !tarikh.toLowerCase().includes('rekod')) {
+                         dataRows.push({ data: globalPortfolioRows[i], originalIndex: i });
+                    }
+                }
+            }
+
+            // Susun rekod: Tarikh terdahulu di atas sekali (Ascending Order)
+            dataRows.sort((a, b) => {
+                const getMs = (dStr) => {
+                    if(!dStr) return 0;
+                    const p = dStr.split(/[\/\-]/);
+                    if(p.length === 3) {
+                        if(p[0].length === 4) return new Date(p[0], p[1]-1, p[2]).getTime(); // format YYYY-MM-DD
+                        return new Date(p[2], p[1]-1, p[0]).getTime(); // format DD/MM/YYYY
+                    }
+                    return new Date(dStr).getTime();
+                };
+                return getMs(a.data[3]) - getMs(b.data[3]);
+            });
+
+            // Mula proses dan pamer data yang telah disusun
+            dataRows.forEach(item => {
+                hasData = true;
+                const row = item.data;
+                const originalIndex = item.originalIndex;
+                
+                const tarikh = row[3]; // LAJUR D (Index 3)
+                const bank = row[4];   // LAJUR E (Index 4)
+                const beratStr = row[5]; // LAJUR F (Index 5)
+                const hargaAsalStr = row[6]; // LAJUR G (Index 6)
+                const lajurIStr = row[8]; // LAJUR I (Index 8)
+
+                const berat = extractNumber(beratStr);
+                const hargaAsal = extractNumber(hargaAsalStr);
+                const nilaiLajurI = extractNumber(lajurIStr); // Harga Semasa (Lajur I)
+
+                // --- PARSE TARIKH GADAI UNTUK KIRAAN UPAH & MATANG ---
+                let dateGadai = new Date();
+                if (tarikh) {
+                    const dateParts = tarikh.split(/[\/\-]/);
+                    if (dateParts.length === 3) {
+                        if (dateParts[0].length === 4) { // format YYYY-MM-DD
+                            dateGadai = new Date(dateParts[0], dateParts[1] - 1, dateParts[2]);
+                        } else { // format DD/MM/YYYY
+                            dateGadai = new Date(dateParts[2], dateParts[1] - 1, dateParts[0]);
+                        }
+                    } else {
+                        dateGadai = new Date(tarikh);
+                    }
+                }
+                
+                const today = new Date();
+                // Kira perbezaan hari untuk upah (Elak negatif jika tarikh gadai di masa depan)
+                const diffTime = Math.max(0, today.getTime() - dateGadai.getTime());
+                const diffDays = Math.floor(diffTime / (1000 * 60 * 60 * 24)); // dalam hari
+                
+                // Kiraan Tarikh Matang (Standard 6 Bulan dari Tarikh Gadai)
+                let tarikhMatang = new Date(dateGadai);
+                tarikhMatang.setMonth(tarikhMatang.getMonth() + 6);
+                // Baki hari ke tarikh matang
+                const daysToMaturity = Math.ceil((tarikhMatang - today) / (1000 * 60 * 60 * 24));
+
+                // --- FORMULA AUTOMASI MENGGUNAKAN DATA SEMASA ---
+                const currentGoldPrice = getBankCurrentPrice(bank); // Ambil harga semasa bank
+                
+                // 1. Formula Shortfall: (Harga Emas Semasa Bank * Berat * 80%) - Harga Semasa Lajur I
+                // Margin 80% (0.80) digunapakai untuk semua.
+                const nilaiGadaianBaru = currentGoldPrice * berat * 0.80; 
+                const shortfall = nilaiGadaianBaru - nilaiLajurI;
+                
+                // 2. Formula Upah Simpan Baru: (upah 6 bulan / 6) * (tarikh hari ni - tarikh gadai) [dalam bulan]
+                const upah6Bulan = nilaiLajurI * 0.06; // Rujukan formula lama: Harga Semasa x 6%
+                const upahSebulan = upah6Bulan / 6;
+                const tempohBulan = diffDays / 30.417; // Purata hari dalam sebulan untuk lebih ketepatan
+                const upahSimpan = upahSebulan * tempohBulan;
+
+                // --- SETTING KELAS AMARAN (WARNA HTML) ---
+                const tr = document.createElement('tr');
+                
+                let rowClass = 'table-row border-b border-gray-100 transition hover:bg-yellow-50';
+                let maturityWarning = `<span class="text-xs text-gray-500 italic block mt-0.5"><i class="fa-regular fa-clock mr-1"></i>${diffDays} hari lepas</span>`;
+                
+                // Amaran Tarikh Matang <= 7 hari / 1 minggu
+                if (daysToMaturity <= 7) {
+                    rowClass = 'border-b transition bg-red-50 hover:bg-red-100 border-red-200';
+                    if (daysToMaturity < 0) {
+                        maturityWarning = `<span class="text-xs text-red-600 font-bold block mt-0.5"><i class="fa-solid fa-triangle-exclamation mr-1"></i>Luput ${Math.abs(daysToMaturity)} hari lepas!</span>`;
+                    } else {
+                        maturityWarning = `<span class="text-xs text-red-600 font-bold block mt-0.5"><i class="fa-solid fa-triangle-exclamation mr-1"></i>Matang dalam ${daysToMaturity} hari!</span>`;
+                    }
+                } else if (daysToMaturity <= 30) {
+                     maturityWarning = `<span class="text-xs text-orange-500 font-bold block mt-0.5"><i class="fa-solid fa-circle-exclamation mr-1"></i>Matang: ${daysToMaturity} hari lagi</span>`;
+                }
+
+                tr.className = rowClass;
+                
+                // Style Shortfall: Hijau jika positif (Lebihan), Merah jika negatif (Shortfall/Kerugian)
+                const shortfallColor = shortfall >= 0 ? 'text-green-600' : 'text-red-500';
+                const shortfallIcon = shortfall >= 0 ? '<i class="fa-solid fa-arrow-trend-up text-xs mr-1"></i>' : '<i class="fa-solid fa-arrow-trend-down text-xs mr-1"></i>';
+                
+                // Amaran Kadar Upah Melebihi RM 1,000
+                let upahStyle = 'text-gray-800 font-medium';
+                let upahIcon = '';
+                if (upahSimpan > 1000) {
+                    // Kelas Tailwind untuk amaran merah terang dan berdegup
+                    upahStyle = 'text-red-600 font-bold bg-red-100 px-2 py-1 rounded animate-pulse inline-block shadow-sm';
+                    upahIcon = '<i class="fa-solid fa-circle-exclamation mr-1"></i>';
+                }
+                
+                tr.innerHTML = `
+                    <td class="p-4">
+                        <span class="block font-medium">${tarikh}</span>
+                        ${maturityWarning}
+                    </td>
+                    <td class="p-4 font-medium text-royal-blue font-bold uppercase">${bank}</td>
+                    <td class="p-4">${berat.toFixed(2)} g</td>
+                    <td class="p-4 text-gray-500">${formatRM(hargaAsal)}</td>
+                    <td class="p-4 font-medium">${formatRM(nilaiLajurI)}</td>
+                    <td class="p-4 font-bold ${shortfallColor} bg-white bg-opacity-40 rounded">${shortfallIcon}${formatRM(Math.abs(shortfall))}</td>
+                    <td class="p-4"><span class="${upahStyle}">${upahIcon}${formatRM(upahSimpan)}</span></td>
+                    <td class="p-4 flex space-x-2 justify-center items-center h-full mt-2">
+                        <button onclick="editRecord(${originalIndex})" class="w-8 h-8 rounded bg-blue-100 text-blue-600 hover:bg-blue-600 hover:text-white flex items-center justify-center transition shadow-sm" title="Edit Rekod"><i class="fa-solid fa-pen text-sm"></i></button>
+                        <button onclick="deleteRecord(${originalIndex})" class="w-8 h-8 rounded bg-red-100 text-red-600 hover:bg-red-600 hover:text-white flex items-center justify-center transition shadow-sm" title="Padam / Overlap"><i class="fa-solid fa-trash text-sm"></i></button>
+                    </td>
+                `;
+                tableBody.appendChild(tr);
+            });
+
+            if (!hasData) {
+                tableBody.innerHTML = '<tr><td colspan="8" class="p-6 text-center text-gray-500 italic">Tiada rekod gadaian yang sah ditemui dari hamparan.</td></tr>';
+            }
+        }
+
+        // FUNGSI PADAM REKOD DARI JADUAL
+        function deleteRecord(index) {
+            if(confirm("Adakah anda pasti mahu memadam rekod ini (cth: untuk Overlap / Tebus)?")) {
+                // Buang item dari array global
+                globalPortfolioRows.splice(index, 1);
+                // Lukis semula jadual
+                renderPortfolioTable();
+                showNotification("Rekod Dipadam", "Rekod tersebut telah berjaya dipadam dari paparan semasa.");
+            }
+        }
+
         // FUNGSI EDIT REKOD DARI JADUAL
         function editRecord(index) {
             currentEditingIndex = index;
@@ -64,11 +793,34 @@
         }
 
         // FUNGSI EDIT MANUAL HARGA (MODAL UI)
-<!-- ... existing code ... -->
-```
+        function openEditModal() {
+            const modal = document.getElementById('editModal');
+            const content = document.getElementById('editModalContent');
+            
+            // Masukkan data semasa ke dalam input borang
+            document.getElementById('edit-br-999').value = bankData.find(b => b.id === 'br').price999;
+            document.getElementById('edit-br-916').value = bankData.find(b => b.id === 'br').price916;
+            document.getElementById('edit-bm').value = bankData.find(b => b.id === 'bm').price999;
+            document.getElementById('edit-ab').value = bankData.find(b => b.id === 'ab').price999;
+            
+            modal.classList.remove('hidden');
+            // Animasi masuk modal
+            setTimeout(() => {
+                modal.classList.remove('opacity-0');
+                content.classList.remove('scale-95');
+            }, 10);
+        }
 
-```html:Dashboard Ar-Rahnu:index.html
-<!-- ... existing code ... -->
+        function closeEditModal() {
+            const modal = document.getElementById('editModal');
+            const content = document.getElementById('editModalContent');
+            
+            modal.classList.add('opacity-0');
+            content.classList.add('scale-95');
+            
+            setTimeout(() => { modal.classList.add('hidden'); }, 300);
+        }
+
         // FUNGSI KIRA AUTOMATIK MARHUN & PINJAMAN (TAMBAH REKOD BARU)
         function autoCalculateNewRecord() {
             const bank = document.getElementById('add-bank').value;
@@ -127,13 +879,6 @@
 
         // FUNGSI MODAL TAMBAH REKOD BARU
         function openAddModal() {
-<!-- ... existing code ... -->
-```
-
-```html:Dashboard Ar-Rahnu:index.html
-<!-- ... existing code ... -->
-        // FUNGSI MODAL TAMBAH REKOD BARU
-        function openAddModal() {
             currentEditingIndex = -1; // Reset mode kepada Tambah Baru (bukan edit)
             document.getElementById('addModalTitle').innerHTML = '<i class="fa-solid fa-plus-circle mr-2 text-royal-yellow"></i>Tambah Rekod Baru';
             document.getElementById('btn-save-record').innerText = 'Simpan ke Jadual';
@@ -148,11 +893,71 @@
             document.getElementById('add-loan').value = '';
             
             const modal = document.getElementById('addModal');
-<!-- ... existing code ... -->
-```
+            const content = document.getElementById('addModalContent');
+            
+            modal.classList.remove('hidden');
+            setTimeout(() => {
+                modal.classList.remove('opacity-0');
+                content.classList.remove('scale-95');
+            }, 10);
+        }
 
-```html:Dashboard Ar-Rahnu:index.html
-<!-- ... existing code ... -->
+        function closeAddModal() {
+            const modal = document.getElementById('addModal');
+            const content = document.getElementById('addModalContent');
+            modal.classList.add('opacity-0');
+            content.classList.add('scale-95');
+            setTimeout(() => { modal.classList.add('hidden'); }, 300);
+        }
+
+        async function saveEditedPrices() {
+            const btn = document.getElementById('btn-save-price');
+            const originalText = btn.innerHTML;
+            btn.innerHTML = '<i class="fa-solid fa-circle-notch fa-spin mr-2"></i>Menyimpan...';
+            btn.disabled = true;
+
+            // Baca nilai dari borang
+            const br999 = parseFloat(document.getElementById('edit-br-999').value) || 0;
+            const br916 = parseFloat(document.getElementById('edit-br-916').value) || 0;
+            const bm = parseFloat(document.getElementById('edit-bm').value) || 0;
+            const ab = parseFloat(document.getElementById('edit-ab').value) || 0;
+
+            // Kemaskini Variable Global (Simulasi Simpanan Tempatan)
+            bankData.find(b => b.id === 'br').price999 = br999;
+            bankData.find(b => b.id === 'br').price916 = br916;
+            bankData.find(b => b.id === 'bm').price999 = bm;
+            bankData.find(b => b.id === 'ab').price999 = ab;
+            
+            // Kemaskini Antaramuka
+            updatePriceCardsUI();
+            if (globalPortfolioRows.length > 0) renderPortfolioTable(); // Render semula jadual utk betulkan formula shortfall
+            calculatePawn(); // Render semula kiraan kalkulator
+            closeEditModal();
+
+            // Logik penghantaran ke Google Sheets
+            if (webAppUrl && webAppUrl !== 'SILA_LETAK_URL_WEB_APP_DI_SINI_NANTI') {
+                try {
+                    await fetch(webAppUrl, {
+                        method: 'POST',
+                        mode: 'no-cors',
+                        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+                        body: new URLSearchParams({
+                            action: 'update_prices',
+                            data: JSON.stringify({ br999: br999, br916: br916, bm: bm, ab: ab })
+                        })
+                    });
+                    showNotification("Berjaya", "Harga terkini telah dihantar ke Google Sheets.");
+                } catch (e) {
+                    showNotification("Amaran Rangkaian", "Harga diubah di paparan, tetapi gagal dihantar ke Sheets.");
+                }
+            } else {
+                showNotification("Tersimpan Maya", "Sila masukkan WebApp URL untuk rekod ke Sheets.");
+            }
+            
+            btn.innerHTML = originalText;
+            btn.disabled = false;
+        }
+
         async function saveNewRecord() {
             const dateStr = document.getElementById('add-date').value;
             const bank = document.getElementById('add-bank').value;
@@ -202,4 +1007,191 @@
             // Refresh jadual untuk paparan
             renderPortfolioTable();
             closeAddModal();
-<!-- ... existing code ... -->
+            currentEditingIndex = -1; // Reset semula state
+
+            // Hantar ke Google Sheets
+            if (webAppUrl && webAppUrl !== 'SILA_LETAK_URL_WEB_APP_DI_SINI_NANTI') {
+                try {
+                    await fetch(webAppUrl, {
+                        method: 'POST',
+                        mode: 'no-cors',
+                        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+                        body: new URLSearchParams({
+                            action: 'add_record',
+                            data: JSON.stringify(newRecordData)
+                        })
+                    });
+                } catch (e) {
+                    console.log("Ralat menghantar data ke Web App.", e);
+                }
+            }
+
+            btn.innerHTML = originalText;
+            btn.disabled = false;
+        }
+
+        // FUNGSI MUAT TURUN CSV (Muat Turun Excel)
+        function downloadCSV() {
+            if (!globalPortfolioRows || globalPortfolioRows.length === 0) {
+                showNotification("Ralat", "Tiada data jadual untuk dimuat turun.");
+                return;
+            }
+            
+            let csvContent = "data:text/csv;charset=utf-8,";
+            
+            globalPortfolioRows.forEach(function(rowArray) {
+                // Pastikan teks yang ada koma dibalut dengan ""
+                let row = rowArray.map(item => {
+                    let strItem = item ? item.toString() : "";
+                    return strItem.includes(",") ? `"${strItem}"` : strItem;
+                }).join(",");
+                csvContent += row + "\r\n";
+            });
+
+            const encodedUri = encodeURI(csvContent);
+            const link = document.createElement("a");
+            link.setAttribute("href", encodedUri);
+            
+            // Nama fail dinamik mengikut tarikh hari ini
+            const t = new Date();
+            const dateF = `${t.getFullYear()}${(t.getMonth()+1).toString().padStart(2, '0')}${t.getDate().toString().padStart(2, '0')}`;
+            link.setAttribute("download", `Data_Arrahnu_${dateF}.csv`);
+            
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            
+            showNotification("Berjaya", "Fail CSV berjaya dimuat turun ke peranti anda.");
+        }
+
+        // FUNGSI UTAMA: Tarik Data dari Google Sheets CSV
+        async function syncData() {
+            const btn = document.querySelector('button[onclick="syncData()"]');
+            const originalHTML = btn.innerHTML;
+            
+            // Tukar UI butang untuk tunjuk proses "loading"
+            btn.innerHTML = '<i class="fa-solid fa-circle-notch fa-spin"></i><span class="hidden md:inline">Menyegerak...</span>';
+            btn.classList.add('opacity-80', 'cursor-not-allowed');
+            btn.disabled = true;
+
+            try {
+                // Tarik data mentah CSV
+                const response = await fetch(csvUrl);
+                const csvText = await response.text();
+                const rows = parseCSV(csvText);
+
+                // Kemaskini Harga Emas Bank (Baris Atas) dari CSV
+                // Struktur Sheets Anda: B2=BR999, B3=BR916, B4=Agro, B5=Muamalat
+                if (rows.length >= 5) {
+                    const priceBR999 = extractNumber(rows[1][1]); // B2
+                    if (priceBR999 > 0) bankData.find(b => b.id === 'br').price999 = priceBR999;
+                    
+                    const priceBR916 = extractNumber(rows[2][1]); // B3
+                    if (priceBR916 > 0) bankData.find(b => b.id === 'br').price916 = priceBR916;
+                    
+                    const priceAgro = extractNumber(rows[3][1]); // B4
+                    if (priceAgro > 0) bankData.find(b => b.id === 'ab').price999 = priceAgro;
+                    
+                    const priceMuamalat = extractNumber(rows[4][1]); // B5
+                    if (priceMuamalat > 0) bankData.find(b => b.id === 'bm').price999 = priceMuamalat;
+                }
+
+                // Kemaskini Kad Visual Utama
+                updatePriceCardsUI();
+
+                // Simpan row CSV secara global dan Lukis Semula Jadual
+                globalPortfolioRows = rows;
+                renderPortfolioTable();
+
+                // Segarkan kalkulator utama jika ia telah ada nombor tersimpan
+                calculatePawn();
+                
+                // Set amaran status kejayaan
+                showNotification("Berjaya Disegerak", "Data rasmi dari Google Sheets telah siap dimuat turun.");
+                const now = new Date();
+                document.getElementById('lastUpdated').innerText = `Tarikan data rasmi terakhir: ${now.toLocaleTimeString()}`;
+
+            } catch (error) {
+                console.error("Ralat Menyegerak CSV:", error);
+                showNotification("Ralat Rangkaian", "Gagal menyambung ke Google Sheets. Pastikan peranti ada akses internet.");
+            } finally {
+                // Kembalikan rupa butang kepada keadaan asal
+                btn.innerHTML = originalHTML;
+                btn.classList.remove('opacity-80', 'cursor-not-allowed');
+                btn.disabled = false;
+            }
+        }
+
+        // FUNGSI NOTIFIKASI CUSTOM (Pop-up Elegan menggantikan alert biasa)
+        function showNotification(title, message) {
+            const notif = document.createElement('div');
+            notif.className = 'fixed top-5 right-5 bg-white border-l-4 border-royal-yellow shadow-2xl rounded p-4 z-50 flex items-start space-x-3 transform transition-all duration-500 translate-x-full';
+            notif.innerHTML = `
+                <div class="text-green-500 mt-1"><i class="fa-solid fa-circle-check text-xl"></i></div>
+                <div>
+                    <h4 class="font-bold text-gray-800">${title}</h4>
+                    <p class="text-sm text-gray-600">${message}</p>
+                </div>
+            `;
+            
+            document.body.appendChild(notif);
+            
+            // Animasi meluncur masuk
+            setTimeout(() => {
+                notif.classList.remove('translate-x-full');
+            }, 100);
+
+            // Animasi hilangkan selepas 3.5 saat
+            setTimeout(() => {
+                notif.classList.add('translate-x-full');
+                setTimeout(() => notif.remove(), 500);
+            }, 3500);
+        }
+
+        // FUNGSI TARIK DATA LIVE PUBLIC GOLD GAP (24K) - TAHAN LASAK (FAIL-GRACEFULLY)
+        async function fetchPublicGoldPrice() {
+            const priceEl = document.getElementById('pg-gap-price');
+            const statusEl = document.getElementById('pg-status');
+            
+            try {
+                // Menggunakan corsproxy.io untuk bypass masalah CORS yang lebih stabil
+                const targetUrl = encodeURIComponent('https://publicgold.com.my/');
+                const proxyUrl = `https://corsproxy.io/?${targetUrl}`;
+                
+                const response = await fetch(proxyUrl);
+                
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+                
+                const html = await response.text();
+                
+                // Cari corak harga GAP (24K) menggunakan Regex
+                const gapRegex = /GOLD ACCUMULATION PROGRAM \(24K\)[\s\S]*?RM\s+([\d,.]+)\s*=\s*1\.0000\s+gram/i;
+                const match = html.match(gapRegex);
+                
+                if (match && match[1]) {
+                    const price = parseFloat(match[1].replace(/,/g, ''));
+                    priceEl.innerText = formatRM(price);
+                    statusEl.innerHTML = '<i class="fa-solid fa-circle-check text-green-400 mr-1"></i> Data live dikemaskini';
+                } else {
+                    throw new Error("Format Web PG Bertukar");
+                }
+                
+            } catch (e) {
+                console.warn("Makluman Rangkaian PG:", e);
+                // Fail Gracefully: Jika proxy disekat oleh pelayar (CORS) atau down,
+                // Jangan keluarkan Console Error besar. Berikan fallback statik dan pautan mudah.
+                priceEl.innerHTML = '<span class="text-xl">Sila Klik Pautan Bawah</span>';
+                statusEl.innerHTML = '<i class="fa-solid fa-link text-yellow-400 mr-1"></i> Tekan untuk semak harga';
+            }
+        }
+
+        // JALANKAN PROSES PADA PERMULAAN (ONLOAD)
+        window.onload = function() {
+            syncData(); // Tarik data Sheets
+            fetchPublicGoldPrice(); // Cuba tarik data Public Gold
+        };
+    </script>
+</body>
+</html>
